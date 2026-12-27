@@ -1,0 +1,368 @@
+eta:
+
+  name: SECA_DOCTRINE 
+
+  version: 1.0
+
+###############################################################################
+# GLOBAL
+###############################################################################
+
+simulation:
+  battlefield_length_NM: 50
+  battlefield_width_NM: 50
+  initial_separation_m: 45
+  blue_base_position_ne_m: [-150000, 0]
+  red_base_position_ne_m: [150000, 0]
+  duration_s: 100
+  ground_collision_altitude_ft: 50
+  aircraft_collision_distance_ft: 50
+  fuel_bingo_lb: 1000
+  initial_fuel_lb: 7000
+  blue_count: 1
+  red_count: 1
+  initial_state: s0
+
+###############################################################################
+# STATES
+###############################################################################
+
+states:
+
+  CRUISE:
+    code: s0
+    description: Cruising flight
+
+  SEARCH:
+    code: s1
+    description: Search for targets
+  
+  FAST_APPROACH:
+    code: s2
+    description: Fast approach to target
+
+  OFFENSE:
+    code: s3
+    description: Offensive with defense
+
+  EVADE:
+    code: s4
+    description: Defensive dragging
+
+  DEFENSE:
+    code: s5
+    description: Pure defense
+
+###############################################################################
+# EVENTS
+###############################################################################
+
+events:
+
+  FCR_ILLUMINATES_ENEMY:
+    code: e0
+
+  ILLUMINATED_BY_ENEMY:
+    code: e1
+
+  LOCKED_BY_ENEMY:
+    code: e2
+
+  ATTACKED_BY_SR_MISSILE:
+    code: e3
+
+  ATTACKED_BY_MR_MISSILE:
+    code: e4
+
+  MR_MISSILE_IN_MIDCOURSE_GUIDANCE:
+    code: e5
+
+  MR_MISSILE_IN_TERMINAL_GUIDANCE:
+    code: e6
+
+  DISTANCE_TO_ENEMY_LT_Dm:
+    code: e7
+
+  DISTANCE_TO_ENEMY_LT_Df:
+    code: e8
+
+  ENEMY_DESTROYED:
+    code: e9
+
+  F_POLE_ENDING:
+    code: e10
+
+###############################################################################
+# ACTIONS
+###############################################################################
+
+actions:
+
+  TRACK_ENEMY:
+    code: a0
+
+  U_TURN:
+    code: a1
+
+  F_POLE:
+    code: a2
+
+  TURN_90:
+    code: a3
+
+
+###############################################################################
+# RULES
+###############################################################################
+
+rules:
+
+- id: R001
+
+  state: s0
+
+  event: ANY
+ 
+  action: NONE
+
+  next_state: s1
+
+- id: R002
+
+  state: s1
+
+  event: NONE
+
+  action: a0
+
+  next_state: s1
+
+- id: R003
+
+  state: s1
+
+  event: e0 or (e0 and e1) or (e0 and e2)
+
+  action: a0
+
+  next_state: s2
+
+- id: R004
+
+  state: s1
+
+  event: e4
+
+  action: a3
+
+  next_state: s4
+
+- id: R005
+
+  state: s1
+
+  event: e3 or (e4 and e7) or (e4 and e9)
+
+  action: a1
+
+  next_state: s5
+
+- id: R006
+
+  state: s1
+  
+  event: e9
+
+  action: none
+
+  next_state: s0
+
+- id: R007
+
+  state: s2
+
+  event: none
+
+  action: none
+
+  next_state: s1
+
+- id: R008
+
+  state: s2
+
+  event: e0 or (e0 and e1) or (e0 and e2)
+
+  action: a0
+
+  next_state: s2
+
+- id: R009
+
+  state: s2
+
+  event: e2 and e8
+
+  action: a2
+
+  next_state: s3
+
+- id: R010
+
+  state: s2
+
+  event: e4
+
+  action: a3
+
+  next_state: s4
+
+- id: R011
+
+  state: s2
+
+  event: e3 or (e4 and e7) or (e4 and e9)
+
+  action: a1
+
+  next_state: s4
+
+- id: R012
+
+  state: s2
+
+  event: e9
+
+  action: none
+
+  next_state: s0
+
+- id: R013
+
+  state: s3
+
+  event: none
+
+  action: none
+
+  next_state: s1
+
+- id: R014
+
+  state: s3
+
+  event: e0 and e10
+
+  action: a0
+
+  next_state: s2
+
+- id: R015
+
+  state: s3
+
+  event: e2
+
+  action: a2
+
+  next_state: s3
+
+- id: R016
+
+  state: s3
+
+  event: e4
+
+  action: a3
+
+  next_state: s4
+
+- id: R017
+
+  state: s3
+
+  event: e3 or (e4 and e7) or (e4 and e9)
+
+  action: a1
+
+  next_state: s5
+
+- id: R018
+
+  state: s3
+
+  event: e9
+
+  action: none
+
+  next_state: s0
+
+- id: R019
+
+  state: s4
+
+  event: e9
+
+  action: none
+
+  next_state: s0
+
+- id: R020
+
+  state: s4
+
+  event: not e4
+
+  action: none
+
+  next_state: s4
+
+- id: R021
+
+  state: s4
+
+  event: e4
+
+  action: a3
+
+  next_state: s5
+
+- id: R022
+
+  state: s4
+
+  event: e3 or (e4 and e7) or (e4 and e9)
+
+  action: a1
+
+  next_state: s0
+
+- id: R023
+
+  state: s5
+
+  event: e9
+
+  action: none  
+
+  next_state: s0
+
+- id: R024
+
+  state: s5
+
+  event: not e3 and not e4
+
+  action: a0
+
+  next_state: s1
+
+- id: R025
+
+  state: s5
+
+  event: e3 or (e4 and e7) or (e4 and e9)
+
+  action: a1
+
+  next_state: s5
