@@ -13,6 +13,10 @@ class DoctrineEngine:
     def __init__(self, doc: Dict[str, Any]):
         self.rules: List[Dict[str, Any]] = doc["rules"]
         self.state: str = doc["simulation"].get("initial_state", "s0")
+        self.last_state = self.state
+        self.last_events: Set[str] = set()
+        self.last_action = "NONE"
+        self.last_next_state = self.state
 
     def events(self, ac: Aircraft, en: Aircraft) -> Set[str]:
         active: Set[str] = set()
@@ -84,6 +88,11 @@ class DoctrineEngine:
         if matched:
             act = matched.get("action", "NONE")
             self.state = matched.get("next_state", self.state)
+
+        self.last_state = old
+        self.last_events = active
+        self.last_action = act
+        self.last_next_state = self.state
 
         if self.state != old:
             print(

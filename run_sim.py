@@ -31,6 +31,12 @@ def main() -> None:
         help="Output ACMI path for Tacview",
     )
     parser.add_argument(
+        "--output-csv",
+        type=Path,
+        default=None,
+        help="Debug CSV path (defaults to the ACMI path with a .csv extension)",
+    )
+    parser.add_argument(
         "--duration",
         type=float,
         default=300.0,
@@ -52,6 +58,7 @@ def main() -> None:
         output_acmi=args.output,
         duration_s=args.duration,
         dt=args.dt,
+        output_csv=args.output_csv,
     )
 
 

@@ -1,6 +1,6 @@
 # SECA F-16 Air Combat Simulation
 
-Rule-based (YAML doctrine) 1-v-1 F-16 engagement simulator with Tacview ACMI export.
+Rule-based (YAML doctrine) 1-v-1 F-16 engagement simulator with Tacview ACMI and debug CSV exports.
 
 Designed as a research baseline: **Red** follows SECA doctrine; **Blue** can later be replaced by an RL agent (with optional expert feedback) and human-in-the-loop decisions.
 
@@ -12,6 +12,7 @@ Designed as a research baseline: **Red** follows SECA doctrine; **Blue** can lat
 - AIM-120 / AIM-9 simplified WEZ + one missile in flight per aircraft
 - Expired missiles removed; kill ends simulation
 - Tacview ACMI 2.2 output (`Roll|Pitch|Yaw` order)
+- Per-timestep aircraft and missile state CSV output for debugging
 
 ## Project layout
 
@@ -31,7 +32,7 @@ seca_f16_sim/
 │   ├── engine.py           # doctrine FSM
 │   ├── acmi.py             # Tacview writer
 │   └── sim.py              # engagement loop
-├── output/                 # generated .acmi (gitignored)
+├── output/                 # generated .acmi and .csv (gitignored)
 └── docs/
     └── overview.md
 ```
@@ -53,7 +54,19 @@ python run_sim.py
 python run_sim.py --duration 120 --output output/test.acmi
 ```
 
-Open the resulting `.acmi` in [Tacview](https://www.tacview.net/).
+The run also creates `output/engagement.csv` by default. Use `--output-csv` to
+choose a different debug CSV path:
+
+```bash
+python run_sim.py --output output/test.acmi --output-csv output/test-debug.csv
+```
+
+The CSV contains one row per aircraft and active/ending missile per simulation
+timestep. Aircraft rows include position, attitude, speed, doctrine `state`,
+active `event` codes, selected `action`, and `next_state`; `commanded_action`
+shows the aircraft's current command. Missile rows include phase and
+`missile_event` lifecycle status. Open the resulting `.acmi` in
+[Tacview](https://www.tacview.net/).
 
 ## Initial conditions
 
