@@ -11,6 +11,7 @@ import yaml
 from .acmi import ACMIWriter
 from .aircraft import Aircraft
 from .constants import ALT_20K, FT2M, M90_VT, NM2M, RAD
+from .debug_csv import DebugCSVWriter
 from .engine import DoctrineEngine
 from .missile import Missile, update_missile, wez_aim120, wez_aim9
 
@@ -24,6 +25,7 @@ def run_engagement(
     output_acmi: str | Path,
     duration_s: float = 300.0,
     dt: float = 0.2,
+    output_csv: str | Path | None = None,
 ) -> Path:
     """
     Run Blue vs Red F-16 engagement under SECA doctrine.
@@ -55,6 +57,9 @@ def run_engagement(
     eng_r = DoctrineEngine(doc)
 
     acmi = ACMIWriter(output_acmi, title="SECA F-16 20kft M0.9")
+    debug_csv = DebugCSVWriter(
+        output_csv if output_csv is not None else Path(output_acmi).with_suffix(".csv")
+    )
     acmi.add_object(100, "F-16C Blue", "Blue")
     acmi.add_object(200, "F-16C Red", "Red")
 
@@ -156,8 +161,10 @@ def run_engagement(
 
         # Missiles
         still: List[Missile] = []
+        missile_events: List[tuple[Missile, str]] = []
         for m in missiles:
             status = update_missile(m, dt)
+            missile_events.append((m, status))
             if status == "hit":
                 acmi.destroy(t, m.oid)
                 acmi.destroy(t, m.tgt.oid)
@@ -199,9 +206,29 @@ def run_engagement(
                     f"{dnm:5.1f}NM"
                 )
 
+        debug_csv.aircraft(
+            t,
+            blue,
+            eng_b.last_state,
+            "|".join(sorted(eng_b.last_events)),
+            eng_b.last_action,
+            eng_b.last_next_state,
+        )
+        debug_csv.aircraft(
+            t,
+            red,
+            eng_r.last_state,
+            "|".join(sorted(eng_r.last_events)),
+            eng_r.last_action,
+            eng_r.last_next_state,
+        )
+        for missile, event in missile_events:
+            debug_csv.missile(t, missile, event)
+
         t += dt
 
     path = acmi.save()
+    debug_csv.save()
     print("=" * 64)
     print(f"Ended t={t:.1f}s  {'(kill)' if sim_over else f'(full {duration_s:.0f}s)'}")
     print("=" * 64)

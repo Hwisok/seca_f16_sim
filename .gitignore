@@ -8,6 +8,7 @@ venv/
 
 # Outputs
 output/*.acmi
+output/*.csv
 output/*.log
 !output/.gitkeep
 

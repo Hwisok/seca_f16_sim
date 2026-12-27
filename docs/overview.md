@@ -8,7 +8,8 @@ run_sim.py
             ├── DoctrineEngine  (YAML rules, threat priority)
             ├── Aircraft.step() (const-speed coordinated turn)
             ├── Missile update  (WEZ gate → launch → PN-ish flyout)
-            └── ACMIWriter      (Tacview 2.2)
+            ├── ACMIWriter      (Tacview 2.2)
+            └── DebugCSVWriter  (per-timestep aircraft / missile state)
 ```
 
 ## Dynamics (simplified)
